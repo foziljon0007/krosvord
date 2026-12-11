@@ -1666,3 +1666,284 @@
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veb tizimlari krossvordi — Futbol maydoni</title>
+  <style>
+    /* Futbol (stadion) mavzusidagi ranglar va o'zgaruvchilar */
+    :root {
+      --pitch-dark: #14532d;
+      --pitch-main: #15803d;
+      --pitch-stripe: #166534;
+      --chalk: #ffffff;
+      --chalk-soft: #f0fdf4;
+      --card: #ffffff;
+      --text: #0f291e;
+      --muted: #3f6251;
+      --accent: #eab308;
+      --selected-bg: #fef08a;
+      --selected-border: #ca8a04;
+      --ok-bg: #bbf7d0;
+      --ok-border: #15803d;
+      --err-bg: #fecaca;
+      --err-border: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          var(--pitch-main) 0px,
+          var(--pitch-main) 64px,
+          var(--pitch-stripe) 64px,
+          var(--pitch-stripe) 128px
+        );
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Eng tepada Start va Pauza boshqaruv paneli */
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #052e16;
+      color: var(--chalk);
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: 2px solid var(--accent);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      margin-bottom: 14px;
+    }
+
+    .top-controls-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timer-box {
+      background: #14532d;
+      border: 2px solid #86efac;
+      color: #fef08a;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.5px;
+    }
+
+    .state-badge {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #dcfce7;
+    }
+
+    /* Stadion tablosi ko'rinishidagi header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: var(--pitch-dark);
+      color: var(--chalk);
+      padding: 18px 22px;
+      border-radius: 16px;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ball-badge {
+      font-size: 2rem;
+      line-height: 1;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 10px;
+      border-radius: 50%;
+      border: 2px solid var(--chalk);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: 0.3px;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: #dcfce7;
+      font-size: 0.9rem;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-start {
+      background: #22c55e;
+      color: #052e16;
+      border-color: #bbf7d0;
+    }
+
+    .btn-pause {
+      background: #facc15;
+      color: #422006;
+      border-color: #fef9c3;
+    }
+
+    .btn-primary {
+      background: #ffffff;
+      color: var(--pitch-dark);
+      border-color: #bbf7d0;
+    }
+
+    .btn-danger {
+      background: #ef4444;
+      color: #ffffff;
+      border-color: #fecaca;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .message-box {
+      display: none;
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+    }
+
+    .message-box.show {
+      display: block;
+    }
+
+    .message-box.success {
+      background: var(--ok-bg);
+      color: #14532d;
+      border: 2px solid var(--ok-border);
+    }
+
+    .message-box.info {
+      background: #fef9c3;
+      color: #713f12;
+      border: 2px solid #eab308;
+    }
+
+    /* Asosiy 2 ustunli joylashuv: katta ekranda maydon (to'r) va savollar yonma-yon */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(320px, 1.2fr) minmax(300px, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Pauza holatida savollar paneli yashirinadi */
+    .workspace.paused-clues {
+      grid-template-columns: 1fr;
+    }
+
+    .clues-panel.hidden-clues {
+      display: none;
+    }
+
+    /* Futbol maydoni chiziqlari bilan bezatilgan panel */
+    .pitch-panel {
+      background: var(--pitch-main);
+      border-radius: 16px;
+      padding: 18px;
+      border: 3px solid var(--chalk);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    .pitch-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--chalk);
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px dashed rgba(255, 255, 255, 0.55);
+    }
+
+    .grid-wrapper {
+      overflow-x: auto;
+      display: flex;
+      justify-content: center;
+      padding: 8px 4px;
+    }
+
+    .crossword-grid {
+      display: grid;
+      gap: 3px;
+      background: rgba(255, 255, 255, 0.92);
+      padding: 8px;
+      border-radius: 12px;
+      border: 2px solid var(--chalk);
+    }
+
+    .cell {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cell.empty {
+      background: #166534;
+      border-radius: 5px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+    }
+
+    .cell.active {
+      background
